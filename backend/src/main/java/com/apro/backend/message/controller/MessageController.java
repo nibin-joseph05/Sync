@@ -1,6 +1,6 @@
 package com.apro.backend.message.controller;
 
-import com.apro.backend.message.dto.MessageDto;
+import com.apro.backend.message.dto.response.MessageDto;
 import com.apro.backend.message.service.MessageService;
 import com.apro.backend.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;

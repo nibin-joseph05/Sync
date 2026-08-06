@@ -1,7 +1,8 @@
 package com.apro.backend.message.service;
 
-import com.apro.backend.message.dto.MessageDto;
+import com.apro.backend.message.dto.response.MessageDto;
 import com.apro.backend.message.entity.Message;
+import com.apro.backend.message.dto.request.SendMessageRequest;
 import com.apro.backend.message.repository.MessageRepository;
 import com.apro.backend.user.entity.User;
 import com.apro.backend.user.repository.UserRepository;
@@ -55,6 +56,26 @@ public class MessageService {
         unreadMessages.forEach(message -> message.setIsRead(true));
 
         messageRepository.saveAll(unreadMessages);
+    }
+
+    public MessageDto saveMessage(UUID senderId, SendMessageRequest request) {
+
+        User sender = userRepository.findById(senderId)
+                .orElseThrow(() -> new RuntimeException("Sender not found"));
+
+        User recipient = userRepository.findById(request.getRecipientId())
+                .orElseThrow(() -> new RuntimeException("Recipient not found"));
+
+        Message message = Message.builder()
+                .sender(sender)
+                .recipient(recipient)
+                .content(request.getContent())
+                .isRead(false)
+                .build();
+
+        Message savedMessage = messageRepository.save(message);
+
+        return mapToDto(savedMessage);
     }
 
     private MessageDto mapToDto(Message message) {

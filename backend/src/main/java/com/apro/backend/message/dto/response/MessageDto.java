@@ -1,4 +1,4 @@
-package com.apro.backend.message.dto;
+package com.apro.backend.message.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
