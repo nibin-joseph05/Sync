@@ -1,4 +1,4 @@
-package com.apro.backend.user.dto;
+package com.apro.backend.auth.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
