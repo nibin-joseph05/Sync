@@ -5,6 +5,8 @@ import com.apro.backend.message.dto.request.SendMessageRequest;
 import com.apro.backend.message.dto.request.TypingStatusRequest;
 import com.apro.backend.message.service.MessageService;
 import com.apro.backend.security.CustomUserDetails;
+import com.apro.backend.user.entity.User;
+import com.apro.backend.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
@@ -12,12 +14,16 @@ import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 
+import java.util.Optional;
+import java.util.UUID;
+
 @Controller
 @RequiredArgsConstructor
 public class ChatWebSocketController {
 
     private final MessageService messageService;
     private final SimpMessagingTemplate messagingTemplate;
+    private final UserRepository userRepository;
 
     @MessageMapping("/chat.send")
     public void sendPrivateMessage(
@@ -30,14 +36,20 @@ public class ChatWebSocketController {
                 request
         );
 
-        messagingTemplate.convertAndSendToUser(
-                request.getRecipientId().toString(),
-                "/queue/messages",
-                savedMessage
-        );
+        String recipientUsername = userRepository.findById(request.getRecipientId())
+                .map(User::getUsername)
+                .orElse(null);
+
+        if (recipientUsername != null) {
+            messagingTemplate.convertAndSendToUser(
+                    recipientUsername,
+                    "/queue/messages",
+                    savedMessage
+            );
+        }
 
         messagingTemplate.convertAndSendToUser(
-                userDetails.getUser().getId().toString(),
+                userDetails.getUser().getUsername(),
                 "/queue/messages",
                 savedMessage
         );
@@ -49,10 +61,16 @@ public class ChatWebSocketController {
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
 
-        messagingTemplate.convertAndSendToUser(
-                request.getRecipientId().toString(),
-                "/queue/typing",
-                request
-        );
+        String recipientUsername = userRepository.findById(request.getRecipientId())
+                .map(User::getUsername)
+                .orElse(null);
+
+        if (recipientUsername != null) {
+            messagingTemplate.convertAndSendToUser(
+                    recipientUsername,
+                    "/queue/typing",
+                    request
+            );
+        }
     }
 }
