@@ -10,49 +10,66 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 
 @Controller
 @RequiredArgsConstructor
 public class ChatWebSocketController {
 
-    private final MessageService messageService;
-    private final SimpMessagingTemplate messagingTemplate;
+        private final MessageService messageService;
+        private final SimpMessagingTemplate messagingTemplate;
 
-    @MessageMapping("/chat.send")
-    public void sendPrivateMessage(
-            @Payload SendMessageRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
-    ) {
+        @MessageMapping("/chat.send")
+        public void sendPrivateMessage(
+                        @Payload SendMessageRequest request,
+                        Authentication authentication) {
+                System.out.println("=== DEBUG AUTHENTICATION ===");
+                System.out.println("Authentication class: "
+                                + (authentication != null ? authentication.getClass().getName() : "null"));
+                System.out.println(
+                                "Principal class: " + (authentication != null && authentication.getPrincipal() != null
+                                                ? authentication.getPrincipal().getClass().getName()
+                                                : "null"));
+                System.out.println("Principal toString: "
+                                + (authentication != null ? authentication.getPrincipal() : "null"));
 
-        MessageDto savedMessage = messageService.saveMessage(
-                userDetails.getUser().getId(),
-                request
-        );
+                CustomUserDetails userDetails = null;
+                if (authentication != null && authentication.getPrincipal() instanceof CustomUserDetails) {
+                        userDetails = (CustomUserDetails) authentication.getPrincipal();
+                        System.out.println("User inside CustomUserDetails: " + userDetails.getUser());
+                } else {
+                        System.err.println("PRINCIPAL IS NOT CustomUserDetails!");
+                }
 
-        messagingTemplate.convertAndSendToUser(
-                request.getRecipientId().toString(),
-                "/queue/messages",
-                savedMessage
-        );
+                if (userDetails == null || userDetails.getUser() == null) {
+                        System.err.println("Cannot send message: User details or user entity is null!");
+                        return;
+                }
 
-        messagingTemplate.convertAndSendToUser(
-                userDetails.getUser().getId().toString(),
-                "/queue/messages",
-                savedMessage
-        );
-    }
+                MessageDto savedMessage = messageService.saveMessage(
+                                userDetails.getUser().getId(),
+                                request);
 
-    @MessageMapping("/chat.typing")
-    public void typingStatus(
-            @Payload TypingStatusRequest request,
-            @AuthenticationPrincipal CustomUserDetails userDetails
-    ) {
+                messagingTemplate.convertAndSendToUser(
+                                request.getRecipientId().toString(),
+                                "/queue/messages",
+                                savedMessage);
 
-        messagingTemplate.convertAndSendToUser(
-                request.getRecipientId().toString(),
-                "/queue/typing",
-                request
-        );
-    }
+                messagingTemplate.convertAndSendToUser(
+                                userDetails.getUser().getId().toString(),
+                                "/queue/messages",
+                                savedMessage);
+        }
+
+        @MessageMapping("/chat.typing")
+        public void typingStatus(
+                        @Payload TypingStatusRequest request,
+                        @AuthenticationPrincipal CustomUserDetails userDetails) {
+
+                messagingTemplate.convertAndSendToUser(
+                                request.getRecipientId().toString(),
+                                "/queue/typing",
+                                request);
+        }
 }
