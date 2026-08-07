@@ -3,6 +3,24 @@
 A full-stack real-time 1-on-1 messaging application built with Spring Boot and Next.js. Users can register, log in, and exchange private messages in real time using WebSocket/STOMP with JWT authentication.
 
 ---
+## Tech Stack
+
+### Backend
+- Spring Boot
+- Spring Security
+- Spring WebSocket (STOMP)
+- JWT Authentication
+- Spring Data JPA
+- Hibernate
+- PostgreSQL
+
+### Frontend
+- Next.js
+- TypeScript
+- Tailwind CSS
+- Axios
+- STOMP.js
+- SockJS
 
 ## Requirements
 
@@ -30,7 +48,7 @@ sync/
 Create a PostgreSQL database:
 
 ```sql
-CREATE DATABASE sync_db;
+CREATE DATABASE sync;
 ```
 
 ### 2. Set environment variables
@@ -103,7 +121,7 @@ To test real-time features, open two browser tabs logged into two different acco
 | POST | /api/auth/register | Register a new account | No |
 | POST | /api/auth/login | Log in and receive JWT | No |
 | GET | /api/users | List all users with unread counts | Yes |
-| GET | /api/messages/{otherUserId} | Fetch conversation history | Yes |
+| GET | /api/messages/{otherUserId} | Fetch 1-on-1 conversation history | Yes |
 | PATCH | /api/messages/{otherUserId}/read | Mark messages as read | Yes |
 
 All authenticated endpoints require the header: `Authorization: Bearer <token>`
@@ -133,12 +151,47 @@ Authorization: Bearer <token>
 
 ## Features
 
-- User registration and login with JWT authentication
-- Password hashing with BCrypt
-- Persistent message history stored in PostgreSQL
-- Real-time private messaging over WebSocket/STOMP
-- Live typing indicators
-- Unread message badge counts, updated in real time
-- Toast notifications for messages from background conversations
-- Messages marked as read when a conversation is opened
-- Auto-scroll to the latest message
+### Authentication
+- User Registration
+- User Login
+- JWT Authentication
+- BCrypt Password Hashing
+
+### Messaging
+- One-to-One Real-time Chat
+- Persistent Message History
+- Live Typing Indicator
+- Auto Scroll
+
+### Notifications
+- Unread Message Count
+- Real-time Badge Updates
+- Toast Notifications
+
+### UI
+- Responsive Dashboard
+- Protected Routes
+- Clean Chat Interface
+
+## Screenshots
+
+### Login
+
+![Login Screen](assets/login.png)
+
+---
+
+### Register
+
+![Register Screen](assets/register.png)
+
+---
+
+### Chat Dashboard
+
+![Chat Dashboard](assets/chat.png)
+
+
+## License
+
+This project was developed as part of an Associate Backend Developer machine test and is intended for evaluation purposes.

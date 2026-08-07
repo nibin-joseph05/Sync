@@ -37,7 +37,12 @@ export default function DashboardPage() {
       try {
         const data = await userService.getAllUsers();
         if (isMounted) {
-          setUsers(data);
+          setUsers(prev => {
+            if (JSON.stringify(prev) !== JSON.stringify(data)) {
+              return data;
+            }
+            return prev;
+          });
         }
       } catch (err) {
         console.error("Failed to fetch users", err);
@@ -45,11 +50,14 @@ export default function DashboardPage() {
         if (isMounted) setUsersLoading(false);
       }
     }
-    
+
     fetchUsers();
-    
+
+    const intervalId = setInterval(fetchUsers, 3000);
+
     return () => {
       isMounted = false;
+      clearInterval(intervalId);
     };
   }, []);
 
@@ -57,15 +65,22 @@ export default function DashboardPage() {
     if (!selectedUser) return;
     let isMounted = true;
 
-    async function fetchMessages() {
-      if (isMounted) setMessagesLoading(true);
-      if (isMounted) setIsTyping(false);
-      
+    async function fetchMessages(showLoading: boolean) {
+      if (showLoading && isMounted) setMessagesLoading(true);
+      if (showLoading && isMounted) setIsTyping(false);
+
       try {
         const data = await messageService.getConversation(selectedUser!.id);
         if (isMounted) {
-          setMessages(data);
-          
+          setMessages(prev => {
+            if (prev.length !== data.length ||
+              (prev.length > 0 && prev[prev.length - 1].id !== data[data.length - 1].id) ||
+              JSON.stringify(prev) !== JSON.stringify(data)) {
+              return data;
+            }
+            return prev;
+          });
+
           if (data.some((m) => !m.isRead && m.senderId === selectedUser!.id)) {
             messageService.markAsRead(selectedUser!.id).catch(console.error);
           }
@@ -73,14 +88,19 @@ export default function DashboardPage() {
       } catch (err) {
         console.error("Failed to load messages", err);
       } finally {
-        if (isMounted) setMessagesLoading(false);
+        if (showLoading && isMounted) setMessagesLoading(false);
       }
     }
 
-    fetchMessages();
-    
+    fetchMessages(true);
+
+    const intervalId = setInterval(() => {
+      fetchMessages(false);
+    }, 2000);
+
     return () => {
       isMounted = false;
+      clearInterval(intervalId);
     };
   }, [selectedUser?.id]);
 
